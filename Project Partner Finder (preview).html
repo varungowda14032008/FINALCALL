@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RVU Mysuru - Project Partner Finder</title>
+  <style>* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: #f4f6f8;
+  color: #333;
+  line-height: 1.5;
+}
+
+.hidden { display: none; }
+
+/* ---------- Login page ---------- */
+#authPage {
+  min-height: 100vh;
+  background-color: #1d4b57;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.auth-box {
+  background-color: white;
+  width: 100%;
+  max-width: 400px;
+  padding: 25px;
+  border-radius: 8px;
+}
+
+.auth-box h1 { color: #10272e; font-size: 24px; }
+.auth-box p { margin: 5px 0; }
+
+.tabs { display: flex; margin: 15px 0; }
+
+.tab {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  background-color: #ddd;
+  cursor: pointer;
+}
+
+.tab.active { background-color: #10272e; color: white; }
+
+.error { color: red; }
+.message { color: green; margin-top: 10px; }
+
+/* ---------- Header ---------- */
+header {
+  background-color: #10272e;
+  color: white;
+  padding: 12px 25px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.nav-btn {
+  background: none;
+  border: none;
+  color: white;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.nav-btn:hover, .nav-btn.active { color: #f5b942; }
+
+/* ---------- Pages ---------- */
+.hero {
+  background-color: #1d4b57;
+  color: white;
+  text-align: center;
+  padding: 60px 20px;
+}
+
+.stats {
+  display: flex;
+  gap: 20px;
+  max-width: 900px;
+  margin: 25px auto;
+  padding: 0 20px;
+}
+
+.stat {
+  flex: 1;
+  background-color: white;
+  text-align: center;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.box {
+  background-color: white;
+  max-width: 900px;
+  margin: 20px auto;
+  padding: 25px;
+  border-radius: 8px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+.box h2 { color: #10272e; margin-bottom: 15px; }
+.space { margin-top: 25px; }
+
+/* ---------- Forms ---------- */
+label { display: block; margin-top: 10px; font-weight: bold; }
+
+input, select, textarea {
+  width: 100%;
+  padding: 8px;
+  margin-top: 5px;
+  border: 1px solid #aaa;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+.btn {
+  background-color: #f5b942;
+  color: #10272e;
+  border: none;
+  padding: 9px 18px;
+  margin-top: 12px;
+  margin-right: 8px;
+  border-radius: 5px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.btn:hover { background-color: #e0a52e; }
+.btn.red { background-color: #d9534f; color: white; }
+.btn.green { background-color: #5cb85c; color: white; }
+
+.filters { display: flex; gap: 10px; flex-wrap: wrap; }
+.filters input { flex: 2; min-width: 150px; }
+.filters select { flex: 1; min-width: 120px; }
+
+/* ---------- Cards ---------- */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin-top: 15px;
+}
+
+.item {
+  border: 1px solid #ddd;
+  padding: 15px;
+  border-radius: 6px;
+  background-color: #fafafa;
+}
+
+.item h4 { margin-bottom: 5px; }
+.status { font-weight: bold; }
+
+footer {
+  background-color: #10272e;
+  color: white;
+  text-align: center;
+  padding: 20px;
+  margin-top: 30px;
+}
+
+@media (max-width: 700px) {
+  .grid { grid-template-columns: 1fr; }
+  .stats { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+  <!-- ================= LOGIN / SIGNUP PAGE ================= -->
+  <div id="authPage">
+    <div class="auth-box">
+      <h1>Project Partner Finder</h1>
+      <p>RV University - Mysuru Campus</p>
+
+      <div class="tabs">
+        <button id="loginTab" class="tab active">Login</button>
+        <button id="signupTab" class="tab">Sign Up</button>
+      </div>
+
+      <!-- Login form -->
+      <form id="loginForm">
+        <label>Email</label>
+        <input type="email" id="loginEmail" required>
+        <label>Password</label>
+        <input type="password" id="loginPassword" required minlength="6">
+        <button type="submit" class="btn">Login</button>
+        <p><a href="#" id="forgotLink">Forgot password?</a></p>
+      </form>
+
+      <!-- Signup form -->
+      <form id="signupForm" class="hidden">
+        <label>Full Name</label>
+        <input type="text" id="signupName" required>
+        <label>USN</label>
+        <input type="text" id="signupUsn" required>
+        <label>College Email</label>
+        <input type="email" id="signupEmail" required>
+        <label>Year of Study</label>
+        <select id="signupYear" required>
+          <option value="">Select Year</option>
+          <option>1st Year</option>
+          <option>2nd Year</option>
+          <option>3rd Year</option>
+          <option>4th Year</option>
+        </select>
+        <label>Password (min 6 characters)</label>
+        <input type="password" id="signupPassword" required minlength="6">
+        <button type="submit" class="btn">Create Account</button>
+      </form>
+
+      <p id="authError" class="error"></p>
+    </div>
+  </div>
+
+  <!-- ================= MAIN APP (after login) ================= -->
+  <div id="appPage" class="hidden">
+
+    <header>
+      <h2>RVU Mysuru</h2>
+      <nav id="navbar">
+        <button data-page="dashboard" class="nav-btn active">Dashboard</button>
+        <button data-page="students" class="nav-btn">Find Students</button>
+        <button data-page="requests" class="nav-btn">Requests <span id="reqCount"></span></button>
+        <button data-page="partners" class="nav-btn">My Partners</button>
+        <button data-page="projects" class="nav-btn">Projects</button>
+        <button data-page="about" class="nav-btn">About</button>
+        <button data-page="profile" class="nav-btn">Profile</button>
+        <button id="logoutBtn" class="nav-btn">Logout</button>
+      </nav>
+    </header>
+
+    <!-- Dashboard -->
+    <section id="page-dashboard" class="page">
+      <div class="hero">
+        <h1>Welcome, <span id="welcomeName">Student</span></h1>
+        <p>Find the right teammate for your next project.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><h2 id="statTotal">0</h2><p>Total Students</p></div>
+        <div class="stat"><h2 id="statOpen">0</h2><p>Looking for Partner</p></div>
+        <div class="stat"><h2 id="statProjects">0</h2><p>Projects Posted</p></div>
+      </div>
+    </section>
+
+    <!-- Find students -->
+    <section id="page-students" class="page hidden box">
+      <h2>Find Students</h2>
+      <div class="filters">
+        <input type="text" id="searchBox" placeholder="Search by name or skill">
+        <select id="filterBranch">
+          <option value="">All Branches</option>
+          <option>CSE</option>
+          <option>AI & ML</option>
+          <option>Data Science</option>
+          <option>Cyber Security</option>
+          <option>ECE</option>
+          <option>Other</option>
+        </select>
+        <select id="filterYear">
+          <option value="">All Years</option>
+          <option>1st Year</option>
+          <option>2nd Year</option>
+          <option>3rd Year</option>
+          <option>4th Year</option>
+        </select>
+        <select id="filterAvail">
+          <option value="">Any Status</option>
+          <option value="open">Looking for partner</option>
+          <option value="full">Team full</option>
+        </select>
+      </div>
+      <div id="studentList" class="grid"></div>
+    </section>
+
+    <!-- Requests -->
+    <section id="page-requests" class="page hidden box">
+      <h2>Requests Received</h2>
+      <div id="receivedList" class="grid"></div>
+      <h2 class="space">Requests Sent</h2>
+      <div id="sentList" class="grid"></div>
+    </section>
+
+    <!-- Partners -->
+    <section id="page-partners" class="page hidden box">
+      <h2>My Partners</h2>
+      <div id="partnerList" class="grid"></div>
+    </section>
+
+    <!-- Projects -->
+    <section id="page-projects" class="page hidden box">
+      <h2>Project Board</h2>
+      <form id="projectForm">
+        <label>Project Title</label>
+        <input type="text" id="projectTitle" required>
+        <label>Skills needed (separate with commas)</label>
+        <input type="text" id="projectSkills">
+        <label>Description</label>
+        <textarea id="projectDesc" rows="3" required></textarea>
+        <button type="submit" class="btn">Post Project</button>
+      </form>
+      <div id="projectList" class="grid"></div>
+    </section>
+
+    <!-- About -->
+    <section id="page-about" class="page hidden box">
+      <h2>How It Works</h2>
+      <p><b>1. Create your profile</b> - add your branch, year and skills.</p>
+      <p><b>2. Find and connect</b> - search students and send a partner request.</p>
+      <p><b>3. Build teams</b> - accept requests and post project ideas.</p>
+      <p class="space">Built using HTML, CSS, JavaScript and Firebase (login and database).</p>
+    </section>
+
+    <!-- Profile -->
+    <section id="page-profile" class="page hidden box">
+      <h2>My Profile</h2>
+      <form id="profileForm">
+        <label>Full Name</label>
+        <input type="text" id="profileName" required>
+        <label>USN</label>
+        <input type="text" id="profileUsn" required>
+        <label>Email</label>
+        <input type="email" id="profileEmail" disabled>
+        <label>Branch</label>
+        <select id="profileBranch">
+          <option value="">Select Branch</option>
+          <option>CSE</option>
+          <option>AI & ML</option>
+          <option>Data Science</option>
+          <option>Cyber Security</option>
+          <option>ECE</option>
+          <option>Other</option>
+        </select>
+        <label>Year of Study</label>
+        <select id="profileYear">
+          <option>1st Year</option>
+          <option>2nd Year</option>
+          <option>3rd Year</option>
+          <option>4th Year</option>
+        </select>
+        <label>Availability</label>
+        <select id="profileAvail">
+          <option value="open">Looking for partner</option>
+          <option value="full">Team full</option>
+        </select>
+        <label>GitHub link</label>
+        <input type="text" id="profileGithub">
+        <label>LinkedIn link</label>
+        <input type="text" id="profileLinkedin">
+        <label>Skills (separate with commas)</label>
+        <input type="text" id="profileSkills">
+        <label>About me</label>
+        <textarea id="profileAbout" rows="3"></textarea>
+        <button type="submit" class="btn">Save Profile</button>
+        <button type="button" id="deleteBtn" class="btn red">Delete Account</button>
+      </form>
+      <p id="profileMsg" class="message"></p>
+    </section>
+
+    <footer>
+      <p>RV University - Mysuru Campus | Email: partnerfinder@rvu.edu.in</p>
+      <p>&copy; 2026 Project Partner Finder</p>
+    </footer>
+  </div>
+
+  <!-- Firebase libraries -->
+  <script>(function(){
+var store={users:{},requests:{},projects:{}},seq=0,cur=null,accounts={},listeners=[];
+function id(){return 'id'+(++seq)+Math.random().toString(36).slice(2,6);}
+function later(v){return new Promise(function(r){setTimeout(function(){r(v);},60);});}
+function mkdoc(c,i){var d=store[c][i];return {id:i,exists:!!d,data:function(){return d?JSON.parse(JSON.stringify(d)):undefined;}};}
+function query(c,f,v){return {get:function(){var out=[];Object.keys(store[c]).forEach(function(i){if(!f||store[c][i][f]===v)out.push(mkdoc(c,i));});return later({forEach:function(fn){out.forEach(fn);}});}};}
+var fs={collection:function(c){var q=query(c);return {get:q.get,where:function(f,op,v){return query(c,f,v);},add:function(o){var i=id();store[c][i]=JSON.parse(JSON.stringify(o));return later({id:i});},doc:function(i){return {get:function(){return later(mkdoc(c,i));},set:function(o){store[c][i]=JSON.parse(JSON.stringify(o));return later();},update:function(o){Object.assign(store[c][i],o);return later();},delete:function(){delete store[c][i];return later();}};}};}};
+function notify(){setTimeout(function(){listeners.forEach(function(l){l(cur);});},0);}
+function mkuser(uid,e){var u={uid:uid,email:e};u.delete=function(){delete accounts[e];cur=null;notify();return later();};return u;}
+var au={
+ onAuthStateChanged:function(cb){listeners.push(cb);setTimeout(function(){cb(cur);},0);},
+ createUserWithEmailAndPassword:function(e,p){if(accounts[e])return Promise.reject({message:'That email is already registered.'});var u=mkuser(id(),e);accounts[e]={p:p,u:u};cur=u;notify();return later({user:u});},
+ signInWithEmailAndPassword:function(e,p){var a=accounts[e];if(!a||a.p!==p)return Promise.reject({message:'bad'});cur=a.u;notify();return later({user:a.u});},
+ sendPasswordResetEmail:function(){return later();},
+ signOut:function(){cur=null;notify();return later();}
+};
+function S(uid,name,branch,year,avail,skills,about){store.users[uid]={uid:uid,name:name,usn:'RVU'+uid,email:uid+'@rvu.edu.in',department:'School of Engineering',branch:branch,year:year,available:avail,github:'github.com/'+uid,linkedin:'',skills:skills,about:about};}
+S('ananya','Ananya Rao','CSE','3rd Year','open',['React','Python'],'Love building web apps.');
+S('karthik','Karthik M','AI & ML','2nd Year','open',['TensorFlow','Pandas'],'Looking for an ML project team.');
+S('meera','Meera S','Cyber Security','4th Year','full',['Networking','Linux'],'Already teamed up for the capstone.');
+S('rohan','Rohan D','ECE','1st Year','open',['Arduino','C'],'Keen on IoT builds.');
+store.users.demo={uid:'demo',name:'Demo Student',usn:'RVU000',email:'demo@rvu.edu.in',department:'School of Engineering',branch:'CSE',year:'3rd Year',available:'open',github:'',linkedin:'',skills:['HTML','CSS','JavaScript'],about:'Previewing the app.'};
+accounts['demo@rvu.edu.in']={p:'123456',u:mkuser('demo','demo@rvu.edu.in')};
+store.requests.r1={fromUid:'ananya',fromName:'Ananya Rao',fromEmail:'ananya@rvu.edu.in',fromYear:'3rd Year',toUid:'demo',toName:'Demo Student',status:'pending'};
+store.projects.p1={title:'Smart Campus Navigator',description:'Indoor map and route finder for the campus.',skills:['React','Maps'],ownerUid:'ananya',ownerName:'Ananya Rao',members:[]};
+window.firebase={initializeApp:function(){},auth:function(){return au;},firestore:function(){return fs;}};
+})();
+</script>
+<script>// ---------- Firebase setup ----------
+var firebaseConfig = {};
+
+firebase.initializeApp(firebaseConfig);
+var auth = firebase.auth();   // used for login
+var db = firebase.firestore(); // used for database
+
+// ---------- Variables ----------
+var currentUser = null;     // logged in user
+var currentProfile = {};    // his/her profile data
+var allStudents = [];       // all students from database
+var sentRequests = [];      // requests I sent
+var receivedRequests = [];  // requests sent to me
+
+// small helper functions
+function get(id) {
+  return document.getElementById(id);
+}
+
+// stops users from typing HTML into the page
+function clean(text) {
+  var div = document.createElement("div");
+  div.innerText = text || "";
+  return div.innerHTML;
+}
+
+function toList(text) {
+  // "html, css" -> ["html", "css"]
+  var parts = text.split(",");
+  var result = [];
+  for (var i = 0; i < parts.length; i++) {
+    var word = parts[i].trim();
+    if (word !== "") {
+      result.push(word);
+    }
+  }
+  return result;
+}
+
+// ---------- Login / Signup tabs ----------
+get("loginTab").addEventListener("click", function () {
+  get("loginForm").classList.remove("hidden");
+  get("signupForm").classList.add("hidden");
+  get("loginTab").classList.add("active");
+  get("signupTab").classList.remove("active");
+  get("authError").innerText = "";
+});
+
+get("signupTab").addEventListener("click", function () {
+  get("signupForm").classList.remove("hidden");
+  get("loginForm").classList.add("hidden");
+  get("signupTab").classList.add("active");
+  get("loginTab").classList.remove("active");
+  get("authError").innerText = "";
+});
+
+// ---------- Sign up ----------
+get("signupForm").addEventListener("submit", function (event) {
+  event.preventDefault();
+  var name = get("signupName").value;
+  var email = get("signupEmail").value;
+  var password = get("signupPassword").value;
+
+  auth.createUserWithEmailAndPassword(email, password)
+    .then(function (result) {
+      var uid = result.user.uid;
+      // save the student's details in the "users" collection
+      return db.collection("users").doc(uid).set({
+        uid: uid,
+        name: name,
+        usn: get("signupUsn").value,
+        email: email,
+        department: "School of Engineering",
+        branch: "",
+        year: get("signupYear").value,
+        available: "open",
+        github: "",
+        linkedin: "",
+        skills: [],
+        about: ""
+      });
+    })
+    .catch(function (error) {
+      get("authError").innerText = error.message;
+    });
+});
+
+// ---------- Login ----------
+get("loginForm").addEventListener("submit", function (event) {
+  event.preventDefault();
+  auth.signInWithEmailAndPassword(get("loginEmail").value, get("loginPassword").value)
+    .catch(function (error) {
+      get("authError").innerText = "Wrong email or password.";
+    });
+});
+
+// ---------- Forgot password ----------
+get("forgotLink").addEventListener("click", function (event) {
+  event.preventDefault();
+  var email = get("loginEmail").value;
+  if (email === "") {
+    get("authError").innerText = "Type your email first.";
+    return;
+  }
+  auth.sendPasswordResetEmail(email)
+    .then(function () {
+      get("authError").innerText = "Password reset email sent.";
+    })
+    .catch(function (error) {
+      get("authError").innerText = error.message;
+    });
+});
+
+// ---------- Logout ----------
+get("logoutBtn").addEventListener("click", function () {
+  auth.signOut();
+});
+
+// ---------- Runs when user logs in or out ----------
+auth.onAuthStateChanged(function (user) {
+  if (user) {
+    currentUser = user;
+    // wait a little in case the signup is still saving the profile
+    setTimeout(startApp, 800);
+  } else {
+    currentUser = null;
+    get("appPage").classList.add("hidden");
+    get("authPage").classList.remove("hidden");
+  }
+});
+
+function startApp() {
+  db.collection("users").doc(currentUser.uid).get().then(function (doc) {
+    if (doc.exists) {
+      currentProfile = doc.data();
+    } else {
+      currentProfile = { uid: currentUser.uid, name: "Student", email: currentUser.email };
+    }
+    get("authPage").classList.add("hidden");
+    get("appPage").classList.remove("hidden");
+    get("welcomeName").innerText = currentProfile.name;
+    fillProfileForm();
+    loadEverything();
+  });
+}
+
+// load all data from the database
+function loadEverything() {
+  loadStudents();
+  loadRequests();
+  loadProjects();
+}
+
+// ---------- Switching pages (tabs) ----------
+var navButtons = document.querySelectorAll("[data-page]");
+for (var i = 0; i < navButtons.length; i++) {
+  navButtons[i].addEventListener("click", function () {
+    showPage(this.getAttribute("data-page"));
+  });
+}
+
+function showPage(name) {
+  var pages = document.querySelectorAll(".page");
+  for (var i = 0; i < pages.length; i++) {
+    pages[i].classList.add("hidden");
+  }
+  get("page-" + name).classList.remove("hidden");
+
+  for (var j = 0; j < navButtons.length; j++) {
+    navButtons[j].classList.remove("active");
+    if (navButtons[j].getAttribute("data-page") === name) {
+      navButtons[j].classList.add("active");
+    }
+  }
+  loadEverything(); // refresh data every time a tab is opened
+}
+
+// ---------- Students ----------
+function loadStudents() {
+  db.collection("users").get().then(function (snapshot) {
+    allStudents = [];
+    snapshot.forEach(function (doc) {
+      allStudents.push(doc.data());
+    });
+    showStudents();
+    showStats();
+  });
+}
+
+function getRequestStatus(uid) {
+  // find out if a request already exists between me and this student
+  for (var i = 0; i < sentRequests.length; i++) {
+    if (sentRequests[i].toUid === uid) return sentRequests[i].status;
+  }
+  for (var j = 0; j < receivedRequests.length; j++) {
+    if (receivedRequests[j].fromUid === uid) return receivedRequests[j].status;
+  }
+  return "none";
+}
+
+function showStudents() {
+  var search = get("searchBox").value.toLowerCase();
+  var branch = get("filterBranch").value;
+  var year = get("filterYear").value;
+  var avail = get("filterAvail").value;
+  var list = get("studentList");
+  var html = "";
+
+  for (var i = 0; i < allStudents.length; i++) {
+    var s = allStudents[i];
+    if (s.uid === currentUser.uid) continue; // do not show myself
+
+    var skills = (s.skills || []).join(", ");
+    var text = (s.name + " " + skills).toLowerCase();
+
+    if (!text.includes(search)) continue;
+    if (branch !== "" && s.branch !== branch) continue;
+    if (year !== "" && s.year !== year) continue;
+    if (avail !== "" && s.available !== avail) continue;
+
+    var status = getRequestStatus(s.uid);
+    var button = "";
+    if (status === "none") {
+      button = "<button class='btn' onclick='sendRequest(\"" + s.uid + "\")'>Send Request</button>";
+    } else {
+      button = "<p class='status'>Request " + status + "</p>";
+    }
+
+    html +=
+      "<div class='item'>" +
+      "<h4>" + clean(s.name) + "</h4>" +
+      "<p>" + clean(s.branch || "Branch not set") + " | " + clean(s.year) + "</p>" +
+      "<p>Skills: " + clean(skills || "-") + "</p>" +
+      "<p>" + clean(s.about) + "</p>" +
+      button +
+      "</div>";
+  }
+
+  if (html === "") html = "<p>No students found.</p>";
+  list.innerHTML = html;
+}
+
+get("searchBox").addEventListener("input", showStudents);
+get("filterBranch").addEventListener("change", showStudents);
+get("filterYear").addEventListener("change", showStudents);
+get("filterAvail").addEventListener("change", showStudents);
+
+// ---------- Dashboard numbers ----------
+function showStats() {
+  var open = 0;
+  for (var i = 0; i < allStudents.length; i++) {
+    if (allStudents[i].available === "open") open++;
+  }
+  get("statTotal").innerText = allStudents.length;
+  get("statOpen").innerText = open;
+}
+
+// ---------- Requests ----------
+function loadRequests() {
+  // requests I sent
+  db.collection("requests").where("fromUid", "==", currentUser.uid).get().then(function (snap) {
+    sentRequests = [];
+    snap.forEach(function (doc) {
+      var r = doc.data();
+      r.id = doc.id;
+      sentRequests.push(r);
+    });
+
+    // requests sent to me
+    return db.collection("requests").where("toUid", "==", currentUser.uid).get();
+  }).then(function (snap) {
+    receivedRequests = [];
+    snap.forEach(function (doc) {
+      var r = doc.data();
+      r.id = doc.id;
+      receivedRequests.push(r);
+    });
+    showRequests();
+    showPartners();
+    showStudents();
+  });
+}
+
+function sendRequest(toUid) {
+  var target = null;
+  for (var i = 0; i < allStudents.length; i++) {
+    if (allStudents[i].uid === toUid) target = allStudents[i];
+  }
+
+  db.collection("requests").add({
+    fromUid: currentUser.uid,
+    fromName: currentProfile.name,
+    fromEmail: currentUser.email,
+    fromYear: currentProfile.year || "",
+    toUid: target.uid,
+    toName: target.name,
+    status: "pending"
+  }).then(function () {
+    alert("Request sent to " + target.name);
+    loadRequests();
+  }).catch(function (error) {
+    alert("Could not send request: " + error.message);
+  });
+}
+
+function showRequests() {
+  // received
+  var html = "";
+  var pending = 0;
+  for (var i = 0; i < receivedRequests.length; i++) {
+    var r = receivedRequests[i];
+    html += "<div class='item'><h4>" + clean(r.fromName) + "</h4><p>" + clean(r.fromYear) + "</p>";
+    if (r.status === "pending") {
+      pending++;
+      html +=
+        "<button class='btn green' onclick='answerRequest(\"" + r.id + "\", \"accepted\")'>Accept</button>" +
+        "<button class='btn red' onclick='answerRequest(\"" + r.id + "\", \"declined\")'>Decline</button>";
+    } else {
+      html += "<p class='status'>" + r.status + "</p>";
+    }
+    html += "</div>";
+  }
+  if (html === "") html = "<p>No requests received.</p>";
+  get("receivedList").innerHTML = html;
+
+  // show number of pending requests on the tab
+  get("reqCount").innerText = pending > 0 ? "(" + pending + ")" : "";
+
+  // sent
+  html = "";
+  for (var j = 0; j < sentRequests.length; j++) {
+    var s = sentRequests[j];
+    html += "<div class='item'><h4>" + clean(s.toName) + "</h4><p class='status'>" + s.status + "</p>";
+    if (s.status === "pending") {
+      html += "<button class='btn red' onclick='deleteRequest(\"" + s.id + "\")'>Cancel</button>";
+    }
+    html += "</div>";
+  }
+  if (html === "") html = "<p>No requests sent.</p>";
+  get("sentList").innerHTML = html;
+}
+
+function answerRequest(id, answer) {
+  db.collection("requests").doc(id).update({ status: answer }).then(function () {
+    loadRequests();
+  });
+}
+
+function deleteRequest(id) {
+  db.collection("requests").doc(id).delete().then(function () {
+    loadRequests();
+  });
+}
+
+// ---------- Partners (accepted requests) ----------
+function showPartners() {
+  var html = "";
+
+  // people I sent a request to who accepted
+  for (var i = 0; i < sentRequests.length; i++) {
+    if (sentRequests[i].status === "accepted") {
+      html += partnerCard(sentRequests[i].toUid, sentRequests[i].id);
+    }
+  }
+  // people who sent me a request and I accepted
+  for (var j = 0; j < receivedRequests.length; j++) {
+    if (receivedRequests[j].status === "accepted") {
+      html += partnerCard(receivedRequests[j].fromUid, receivedRequests[j].id);
+    }
+  }
+
+  if (html === "") html = "<p>No partners yet.</p>";
+  get("partnerList").innerHTML = html;
+}
+
+function partnerCard(uid, requestId) {
+  var s = null;
+  for (var i = 0; i < allStudents.length; i++) {
+    if (allStudents[i].uid === uid) s = allStudents[i];
+  }
+  if (s === null) return "";
+
+  return "<div class='item'>" +
+    "<h4>" + clean(s.name) + "</h4>" +
+    "<p>" + clean(s.branch) + " | " + clean(s.year) + "</p>" +
+    "<p>Email: " + clean(s.email) + "</p>" +
+    "<p>GitHub: " + clean(s.github || "-") + "</p>" +
+    "<p>LinkedIn: " + clean(s.linkedin || "-") + "</p>" +
+    "<button class='btn red' onclick='deleteRequest(\"" + requestId + "\")'>Remove Partner</button>" +
+    "</div>";
+}
+
+// ---------- Projects ----------
+function loadProjects() {
+  db.collection("projects").get().then(function (snapshot) {
+    var html = "";
+    var count = 0;
+
+    snapshot.forEach(function (doc) {
+      var p = doc.data();
+      count++;
+      html +=
+        "<div class='item'>" +
+        "<h4>" + clean(p.title) + "</h4>" +
+        "<p>" + clean(p.description) + "</p>" +
+        "<p>Skills: " + clean((p.skills || []).join(", ") || "-") + "</p>" +
+        "<p>Posted by: " + clean(p.ownerName) + "</p>";
+
+      if (p.ownerUid === currentUser.uid) {
+        html += "<button class='btn red' onclick='deleteProject(\"" + doc.id + "\")'>Delete</button>";
+      }
+      html += "</div>";
+    });
+
+    if (html === "") html = "<p>No projects posted yet.</p>";
+    get("projectList").innerHTML = html;
+    get("statProjects").innerText = count;
+  });
+}
+
+get("projectForm").addEventListener("submit", function (event) {
+  event.preventDefault();
+  db.collection("projects").add({
+    title: get("projectTitle").value,
+    description: get("projectDesc").value,
+    skills: toList(get("projectSkills").value),
+    ownerUid: currentUser.uid,
+    ownerName: currentProfile.name,
+    members: []
+  }).then(function () {
+    get("projectForm").reset();
+    loadProjects();
+  }).catch(function (error) {
+    alert("Could not post project: " + error.message);
+  });
+});
+
+function deleteProject(id) {
+  if (confirm("Delete this project?")) {
+    db.collection("projects").doc(id).delete().then(loadProjects);
+  }
+}
+
+// ---------- Profile ----------
+function fillProfileForm() {
+  get("profileName").value = currentProfile.name || "";
+  get("profileUsn").value = currentProfile.usn || "";
+  get("profileEmail").value = currentProfile.email || currentUser.email;
+  get("profileBranch").value = currentProfile.branch || "";
+  get("profileYear").value = currentProfile.year || "1st Year";
+  get("profileAvail").value = currentProfile.available || "open";
+  get("profileGithub").value = currentProfile.github || "";
+  get("profileLinkedin").value = currentProfile.linkedin || "";
+  get("profileSkills").value = (currentProfile.skills || []).join(", ");
+  get("profileAbout").value = currentProfile.about || "";
+}
+
+get("profileForm").addEventListener("submit", function (event) {
+  event.preventDefault();
+
+  var updated = {
+    uid: currentUser.uid,
+    name: get("profileName").value,
+    usn: get("profileUsn").value,
+    email: currentUser.email,
+    department: currentProfile.department || "School of Engineering",
+    branch: get("profileBranch").value,
+    year: get("profileYear").value,
+    available: get("profileAvail").value,
+    github: get("profileGithub").value,
+    linkedin: get("profileLinkedin").value,
+    skills: toList(get("profileSkills").value),
+    about: get("profileAbout").value
+  };
+
+  db.collection("users").doc(currentUser.uid).set(updated).then(function () {
+    currentProfile = updated;
+    get("welcomeName").innerText = updated.name;
+    get("profileMsg").innerText = "Profile saved!";
+  }).catch(function (error) {
+    get("profileMsg").innerText = "Error: " + error.message;
+  });
+});
+
+// ---------- Delete account ----------
+get("deleteBtn").addEventListener("click", function () {
+  if (!confirm("Delete your account permanently?")) return;
+
+  db.collection("users").doc(currentUser.uid).delete().then(function () {
+    return currentUser.delete();
+  }).then(function () {
+    alert("Account deleted.");
+  }).catch(function (error) {
+    alert("Please logout and login again, then try deleting.");
+  });
+});
+</script>
+</body>
+</html>
